@@ -219,7 +219,7 @@ export default function CompatibleModelsSection({ providerStorageAlias, provider
             <CompatibleModelRow
               key={fullModel}
               modelId={modelId}
-              fullModel={`${providerDisplayAlias}/${modelId}`}
+              fullModel={providerDisplayAlias ? `${providerDisplayAlias}/${modelId}` : modelId}
               copied={copied}
               onCopy={onCopy}
               onDeleteAlias={() => onDeleteAlias(alias)}

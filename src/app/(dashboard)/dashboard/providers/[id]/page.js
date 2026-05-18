@@ -74,7 +74,7 @@ export default function ProviderDetailPage() {
   
   const providerStorageAlias = isCompatible ? providerId : providerAlias;
   const providerDisplayAlias = isCompatible
-    ? (providerNode?.prefix || providerId)
+    ? (typeof providerNode?.prefix === "string" ? providerNode.prefix.trim() : providerId)
     : providerAlias;
 
   const fetchDisabledModels = useCallback(async () => {

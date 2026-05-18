@@ -118,7 +118,8 @@ export default function ModelsCard({ providerId, kindFilter, providerAliasOverri
   const [showAddCustomModel, setShowAddCustomModel] = useState(false);
   const [connections, setConnections] = useState([]);
 
-  const providerAlias = providerAliasOverride || getProviderAlias(providerId);
+  const providerAlias = typeof providerAliasOverride === "string" ? providerAliasOverride : getProviderAlias(providerId);
+  const formatFullModel = (modelId) => providerAlias ? `${providerAlias}/${modelId}` : modelId;
   const effectiveType = kindFilter || "llm";
 
   const fetchData = useCallback(async () => {
@@ -140,7 +141,7 @@ export default function ModelsCard({ providerId, kindFilter, providerAliasOverri
   useEffect(() => { fetchData(); }, [fetchData]);
 
   const handleSetAlias = async (modelId, alias) => {
-    const fullModel = `${providerAlias}/${modelId}`;
+    const fullModel = formatFullModel(modelId);
     try {
       const res = await fetch("/api/models/alias", {
         method: "PUT",
@@ -229,13 +230,13 @@ export default function ModelsCard({ providerId, kindFilter, providerAliasOverri
 
         <div className="flex flex-wrap gap-3">
           {displayModels.map((model) => {
-            const fullModel = `${providerAlias}/${model.id}`;
+            const fullModel = formatFullModel(model.id);
             const existingAlias = Object.entries(modelAliases).find(([, m]) => m === fullModel)?.[0];
             return (
               <ModelRow
                 key={model.id}
                 model={model}
-                fullModel={`${providerAlias}/${model.id}`}
+                fullModel={formatFullModel(model.id)}
                 alias={existingAlias}
                 copied={copied}
                 onCopy={copy}
@@ -253,7 +254,7 @@ export default function ModelsCard({ providerId, kindFilter, providerAliasOverri
             <ModelRow
               key={`${model.id}-${model.type}`}
               model={{ id: model.id, name: model.name }}
-              fullModel={`${providerAlias}/${model.id}`}
+              fullModel={formatFullModel(model.id)}
               copied={copied}
               onCopy={copy}
               onSetAlias={() => {}}
