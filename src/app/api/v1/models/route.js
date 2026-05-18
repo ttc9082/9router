@@ -238,11 +238,12 @@ export async function buildModelsList(kindFilter) {
       if (!providerMatchesKinds(providerId, kindFilter)) continue;
 
       const staticAlias = PROVIDER_ID_TO_ALIAS[providerId] || providerId;
+      const configuredPrefix = conn?.providerSpecificData?.prefix;
       const outputAlias = (
-        conn?.providerSpecificData?.prefix
-        || getProviderAlias(providerId)
-        || staticAlias
-      ).trim();
+        typeof configuredPrefix === "string"
+          ? configuredPrefix.trim()
+          : (getProviderAlias(providerId) || staticAlias).trim()
+      );
       const providerModels = PROVIDER_MODELS[staticAlias] || [];
       const enabledModels = conn?.providerSpecificData?.enabledModels;
       const hasExplicitEnabledModels =
@@ -264,6 +265,10 @@ export async function buildModelsList(kindFilter) {
             ),
           )
         : providerModels.map((model) => model.id);
+
+      if (isCompatibleProvider && rawModelIds.length === 0 && conn.defaultModel) {
+        rawModelIds = [conn.defaultModel];
+      }
 
       if (isCompatibleProvider && rawModelIds.length === 0 && !UPSTREAM_CONNECTION_RE.test(providerId)) {
         rawModelIds = await fetchCompatibleModelIds(conn);
@@ -340,9 +345,9 @@ export async function buildModelsList(kindFilter) {
         if (isDisabled(outputAlias, modelId) || isDisabled(staticAlias, modelId)) continue;
 
         models.push({
-          id: `${outputAlias}/${modelId}`,
+          id: outputAlias ? `${outputAlias}/${modelId}` : modelId,
           object: "model",
-          owned_by: outputAlias,
+          owned_by: outputAlias || providerId,
         });
       }
 
@@ -362,27 +367,27 @@ export async function buildModelsList(kindFilter) {
       for (const subId of subConfigModels) {
         if (isDisabled(outputAlias, subId) || isDisabled(staticAlias, subId)) continue;
         models.push({
-          id: `${outputAlias}/${subId}`,
+          id: outputAlias ? `${outputAlias}/${subId}` : subId,
           object: "model",
-          owned_by: outputAlias,
+          owned_by: outputAlias || providerId,
         });
       }
 
       // Web search/fetch — provider IS the model, expose as {alias}/search and/or {alias}/fetch with explicit kind
       if (kindFilter.includes("webSearch") && providerInfo?.searchConfig) {
         models.push({
-          id: `${outputAlias}/search`,
+          id: outputAlias ? `${outputAlias}/search` : "search",
           object: "model",
           kind: "webSearch",
-          owned_by: outputAlias,
+          owned_by: outputAlias || providerId,
         });
       }
       if (kindFilter.includes("webFetch") && providerInfo?.fetchConfig) {
         models.push({
-          id: `${outputAlias}/fetch`,
+          id: outputAlias ? `${outputAlias}/fetch` : "fetch",
           object: "model",
           kind: "webFetch",
-          owned_by: outputAlias,
+          owned_by: outputAlias || providerId,
         });
       }
     }
