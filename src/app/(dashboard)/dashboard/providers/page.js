@@ -867,7 +867,6 @@ function AddOpenAICompatibleModal({ isOpen, onClose, onCreated }) {
   const handleSubmit = async () => {
     if (
       !formData.name.trim() ||
-      !formData.prefix.trim() ||
       !formData.baseUrl.trim()
     )
       return;
@@ -965,7 +964,7 @@ function AddOpenAICompatibleModal({ isOpen, onClose, onCreated }) {
           value={formData.prefix}
           onChange={(e) => setFormData({ ...formData, prefix: e.target.value })}
           placeholder="oc-prod"
-          hint="Required. Used as the provider prefix for model IDs."
+          hint="Optional. When set, model IDs are exposed as prefix/modelId; when blank, model IDs stay bare."
         />
         <Select
           label="API Type"
@@ -1014,7 +1013,6 @@ function AddOpenAICompatibleModal({ isOpen, onClose, onCreated }) {
             fullWidth
             disabled={
               !formData.name.trim() ||
-              !formData.prefix.trim() ||
               !formData.baseUrl.trim() ||
               submitting
             }
@@ -1059,7 +1057,6 @@ function AddAnthropicCompatibleModal({ isOpen, onClose, onCreated }) {
   const handleSubmit = async () => {
     if (
       !formData.name.trim() ||
-      !formData.prefix.trim() ||
       !formData.baseUrl.trim()
     )
       return;
@@ -1196,7 +1193,6 @@ function AddAnthropicCompatibleModal({ isOpen, onClose, onCreated }) {
             fullWidth
             disabled={
               !formData.name.trim() ||
-              !formData.prefix.trim() ||
               !formData.baseUrl.trim() ||
               submitting
             }
